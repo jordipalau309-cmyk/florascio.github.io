@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Gymkana Floració 🌸 — Montoliu de Lleida</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --rose:#e8537a;--rose2:#f07999;--rose3:#fce4ec;
+  --sage:#2d6a4f;--sage2:#40916c;--sage3:#d8f3dc;
+  --gold:#c9a84c;--gold2:#e8c96d;--gold3:#fdf3dc;
+  --cream:#fdf8f0;--warm:#3d2314;--warm2:#7a4f35;
+  --border:#f0ddd0;--shadow:0 4px 24px rgba(61,35,20,.10);
+  --r:18px;
+}
+html,body{height:100%;font-family:'Nunito',sans-serif;font-size:15px;background:var(--cream);color:var(--warm)}
+body::before{content:'';position:fixed;inset:0;background:
+  radial-gradient(ellipse at 5% 10%, rgba(232,83,122,.07) 0%,transparent 45%),
+  radial-gradient(ellipse at 95% 90%, rgba(45,106,79,.07) 0%,transparent 45%);
+  pointer-events:none;z-index:0}
+.screen{display:none!important}.screen.on{display:block!important}
+
+/* ── TOPBAR ── */
+.topbar{
+  background:linear-gradient(135deg,var(--rose) 0%,var(--sage) 100%);
+  padding:.7rem 1.4rem;display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:400;
+  box-shadow:0 3px 20px rgba(61,35,20,.2)
+}
+.brand{display:flex;align-items:center;gap:.6rem}
+.brand-text{font-family:'Playfair Display',serif;font-size:1.25rem;color:white;font-weight:900;letter-spacing:.01em}
+.brand-sub{font-size:.7rem;color:rgba(255,255,255,.75);font-weight:700;text-transform:uppercase;letter-spacing:.12em;line-height:1}
+.chip{background:rgba(255,255,255,.22);color:white;border:1.5px solid rgba(255,255,255,.3);
+  padding:.35rem .9rem;border-radius:999px;font-family:'Nunito',sans-serif;font-weight:800;font-size:.8rem;cursor:pointer;transition:.2s}
+.chip:hover{background:rgba(255,255,255,.35)}
+.wrap{max-width:980px;margin:0 auto;padding:1.1rem 1rem;position:relative;z-index:1}
+
+/* ── LOGIN ── */
+#screen-login.on{display:flex!important;align-items:center;justify-content:center;min-height:100vh;
+  background:linear-gradient(160deg,#fce4ec 0%,#fdf8f0 40%,#d8f3dc 100%)}
+.login-box{background:white;border-radius:26px;padding:2.4rem 2rem;width:100%;max-width:400px;
+  box-shadow:0 16px 60px rgba(232,83,122,.18),0 2px 8px rgba(61,35,20,.08);text-align:center}
+.logo-flower{font-size:4rem;display:block;animation:float 3s ease-in-out infinite;margin-bottom:.4rem}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-10px) rotate(3deg)}}
+.login-h1{font-family:'Playfair Display',serif;font-size:2rem;color:var(--rose);margin-bottom:.1rem}
+.login-h2{font-size:.85rem;color:var(--warm2);font-weight:600;margin-bottom:1.8rem;letter-spacing:.04em}
+.lfield{text-align:left;margin-bottom:.9rem}
+.lfield label{display:block;font-weight:800;font-size:.78rem;color:var(--warm2);margin-bottom:.3rem;text-transform:uppercase;letter-spacing:.06em}
+.lfield input{width:100%;border:2px solid var(--border);border-radius:10px;padding:.6rem .9rem;font-family:'Nunito',sans-serif;font-size:.95rem;color:var(--warm);outline:none;transition:.2s;background:#fdfaf7}
+.lfield input:focus{border-color:var(--rose);background:white;box-shadow:0 0 0 3px rgba(232,83,122,.12)}
+#lerr{display:none;color:var(--rose);font-weight:800;font-size:.83rem;margin:.5rem 0;background:#fce4ec;padding:.5rem .8rem;border-radius:8px}
+.btn-login{width:100%;margin-top:.5rem;background:linear-gradient(135deg,var(--rose),var(--sage));color:white;
+  border:none;border-radius:12px;padding:1rem;font-family:'Playfair Display',serif;font-size:1.1rem;
+  cursor:pointer;font-weight:700;letter-spacing:.02em;transition:.2s;
+  box-shadow:0 4px 18px rgba(232,83,122,.35)}
+.btn-login:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(232,83,122,.45)}
+.login-demo{margin-top:1.2rem;font-size:.78rem;color:var(--warm2);background:var(--gold3);
+  border-radius:10px;padding:.6rem .9rem;font-weight:600}
+
+/* ── TABS ── */
+.tabs{display:flex;gap:.35rem;background:white;padding:.3rem;border-radius:14px;
+  box-shadow:var(--shadow);margin-bottom:1.1rem;flex-wrap:wrap;border:1.5px solid var(--border)}
+.tab{flex:1;padding:.5rem .7rem;border:none;background:transparent;border-radius:10px;
+  font-family:'Nunito',sans-serif;font-weight:800;font-size:.85rem;color:var(--warm2);
+  cursor:pointer;transition:.18s;text-align:center;min-width:60px}
+.tab:hover{background:var(--rose3)}
+.tab.on{background:linear-gradient(135deg,var(--rose),var(--sage));color:white;
+  box-shadow:0 3px 12px rgba(232,83,122,.3)}
+
+/* ── CARDS ── */
+.card{background:white;border-radius:var(--r);box-shadow:var(--shadow);padding:1.2rem;
+  margin-bottom:.85rem;border:1.5px solid var(--border)}
+.card.rose{border-color:var(--rose)}.card.sage{border-color:var(--sage)}
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:.4rem}
+.sec-h{font-family:'Playfair Display',serif;font-size:1.45rem;color:var(--rose)}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:.3rem;padding:.5rem 1rem;border:none;
+  border-radius:10px;font-family:'Nunito',sans-serif;font-weight:800;font-size:.83rem;
+  cursor:pointer;transition:.15s}
+.btn:active{transform:scale(.97)}.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn-rose{background:linear-gradient(135deg,var(--rose),#c43a62);color:white;box-shadow:0 3px 12px rgba(232,83,122,.3)}
+.btn-rose:hover:not(:disabled){transform:translateY(-1px)}
+.btn-sage{background:linear-gradient(135deg,var(--sage2),var(--sage));color:white}
+.btn-sage:hover:not(:disabled){transform:translateY(-1px)}
+.btn-gold{background:linear-gradient(135deg,var(--gold2),var(--gold));color:var(--warm)}
+.btn-ghost{background:var(--border);color:var(--warm2)}.btn-ghost:hover{background:#e8d5c8}
+.btn-red{background:#e05555;color:white}.btn-red:hover:not(:disabled){background:#c43a3a}
+.btn-sm{padding:.28rem .6rem;font-size:.75rem;border-radius:7px}
+.btn-full{width:100%;justify-content:center}.btn-lg{padding:.8rem 1.3rem;font-size:.95rem;border-radius:14px}
+
+/* ── FORM ── */
+.field{margin-bottom:.85rem}
+.field label{display:block;font-weight:800;font-size:.78rem;color:var(--warm2);margin-bottom:.3rem;text-transform:uppercase;letter-spacing:.05em}
+.field input,.field select,.field textarea{width:100%;border:2px solid var(--border);border-radius:10px;
+  padding:.55rem .85rem;font-family:'Nunito',sans-serif;font-size:.92rem;color:var(--warm);
+  background:#fdfaf7;outline:none;transition:.18s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--rose);background:white}
+.field textarea{resize:vertical;min-height:60px}
+.field small{color:var(--warm2);font-size:.76rem;margin-top:.25rem;display:block}
+
+/* ── BADGE / ALERT ── */
+.badge{display:inline-block;padding:.15rem .55rem;border-radius:999px;font-size:.73rem;font-weight:800}
+.bg{background:var(--sage3);color:var(--sage)}.br{background:#fce4ec;color:var(--rose)}
+.by{background:var(--gold3);color:#8a6200}.bb{background:#e0f0ff;color:#1a66cc}
+.alert{padding:.65rem .9rem;border-radius:10px;font-weight:700;font-size:.85rem;
+  margin-bottom:.85rem;display:flex;align-items:center;gap:.4rem}
+.ae{background:#fce4ec;color:#b71c1c}.as{background:var(--sage3);color:var(--sage)}
+.ai{background:var(--gold3);color:#7a5200}
+
+/* ── MAP ── */
+.map-outer{border-radius:var(--r);overflow:hidden;border:2px solid var(--border);
+  box-shadow:0 6px 30px rgba(61,35,20,.12);position:relative}
+.map-outer .leaflet-container{font-family:'Nunito',sans-serif}
+.leaflet-popup-content-wrapper{border-radius:14px!important}
+.leaflet-popup-tip-container{display:none}
+.map-search{position:relative;z-index:800;margin-bottom:.55rem}
+.sbox{display:flex;align-items:center;gap:.35rem;background:white;border-radius:11px;
+  border:2px solid var(--border);padding:.4rem .75rem;box-shadow:0 3px 14px rgba(61,35,20,.1)}
+.sbox input{border:none;outline:none;flex:1;font-family:'Nunito',sans-serif;font-size:.88rem;
+  color:var(--warm);background:transparent}
+.sbox input::placeholder{color:#b0a090}
+.sspin,.scl{font-size:.75rem;font-weight:800;white-space:nowrap;flex-shrink:0}
+.sspin{color:var(--sage2)}.scl{background:var(--border);border:none;border-radius:50%;
+  width:19px;height:19px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--warm2)}
+.sdrop{position:absolute;top:calc(100% + 3px);left:0;right:0;background:white;border-radius:11px;
+  box-shadow:0 8px 30px rgba(61,35,20,.15);border:2px solid var(--border);
+  max-height:230px;overflow-y:auto;display:none;z-index:801}
+.sdrop.open{display:block}
+.sitem{padding:.5rem .85rem;cursor:pointer;border-bottom:1px solid var(--border);transition:.12s}
+.sitem:last-child{border-bottom:none}.sitem:hover{background:var(--rose3)}
+.sn{font-weight:800;font-size:.85rem;color:var(--warm)}.ss{font-size:.73rem;color:var(--warm2)}
+.mleg{display:flex;gap:.7rem;flex-wrap:wrap;padding:.55rem .85rem;background:white;
+  border:2px solid var(--border);border-top:none;border-radius:0 0 14px 14px;
+  font-size:.78rem;font-weight:700;color:var(--warm2)}
+.li{display:flex;align-items:center;gap:.3rem}
+.ld{width:11px;height:11px;border-radius:50%;flex-shrink:0}
+
+/* ── ADMIN MAP LAYOUT ── */
+.mlay{display:flex;gap:.85rem;align-items:flex-start;margin-bottom:1rem}
+.mcol{flex:1;min-width:0}.scol{width:200px;flex-shrink:0}
+.lcard{background:white;border-radius:13px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:.65rem;border:1.5px solid var(--border)}
+.lhdr{background:linear-gradient(135deg,var(--rose),var(--sage));color:white;padding:.55rem .85rem;
+  font-family:'Playfair Display',serif;font-size:.9rem;font-weight:700}
+.lrow{display:flex;align-items:center;gap:.5rem;padding:.5rem .85rem;
+  border-bottom:1px solid var(--border);cursor:pointer;transition:.12s;font-size:.8rem}
+.lrow:last-child{border-bottom:none}.lrow:hover{background:var(--rose3)}.lrow.hi{background:#fce4ec}
+.pav{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:.68rem;font-weight:900;color:white;flex-shrink:0}
+.pnm{font-weight:800;font-size:.8rem}.psb{font-size:.7rem;color:var(--warm2)}
+
+/* ── STATS ── */
+.strow{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:.65rem;margin-bottom:1rem}
+.sp{background:white;border-radius:13px;box-shadow:var(--shadow);padding:.8rem .95rem;border:1.5px solid var(--border)}
+.sn2{font-family:'Playfair Display',serif;font-size:1.75rem;color:var(--rose);line-height:1}
+.sl{font-size:.7rem;font-weight:800;color:var(--warm2);text-transform:uppercase;letter-spacing:.06em}
+
+/* ── CREATE MAP ── */
+.clay{display:flex;gap:1rem;align-items:flex-start}
+.cleft{flex:1;min-width:0;position:sticky;top:74px}
+.cright{width:320px;flex-shrink:0}
+.mhint{background:rgba(255,255,255,.95);border:2px solid var(--rose2);border-radius:11px;
+  padding:.5rem .9rem;font-size:.8rem;font-weight:800;color:var(--rose);
+  display:flex;align-items:center;gap:.4rem;margin-bottom:.45rem;
+  box-shadow:0 3px 12px rgba(232,83,122,.12)}
+.cpb{background:white;border-radius:13px;border:2px solid var(--border);padding:.9rem;margin-bottom:.6rem;transition:.2s}
+.cpb.sel{border-color:var(--rose);box-shadow:0 0 0 3px rgba(232,83,122,.1)}
+.cpbh{display:flex;align-items:center;gap:.45rem;cursor:pointer;user-select:none}
+.cpbn{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-family:'Playfair Display',serif;font-size:.82rem;color:white;flex-shrink:0}
+.cpbt{flex:1;font-weight:800;font-size:.85rem;color:var(--warm);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cpbd{display:none;margin-top:.8rem}.cpbd.op{display:block}
+.togrow{display:flex;gap:.35rem;flex-wrap:wrap;margin-bottom:.65rem}
+.tog{flex:1;padding:.38rem;border:2px solid var(--border);border-radius:8px;background:white;
+  font-weight:800;font-size:.76rem;cursor:pointer;text-align:center;color:var(--warm2);transition:.18s;min-width:60px}
+.tog.on{border-color:var(--rose);background:var(--rose3);color:var(--rose)}
+
+/* ── PLAYER ── */
+.gpill{display:inline-flex;align-items:center;gap:.4rem;padding:.4rem .85rem;border-radius:999px;
+  background:white;box-shadow:var(--shadow);font-size:.8rem;font-weight:800;margin-bottom:.85rem;
+  border:1.5px solid var(--border)}
+.gdot{width:8px;height:8px;border-radius:50%}
+.gdot.ok{background:var(--sage2);box-shadow:0 0 6px var(--sage2);animation:pulse 2s infinite}
+.gdot.no{background:#e05555}
+.gdot.wait{background:var(--gold);animation:pulse 1.4s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+
+/* ── NO-GPS BANNER ── */
+.no-gps-banner{background:linear-gradient(135deg,#fce4ec,#fff8e1);border:2px solid var(--rose2);
+  border-radius:var(--r);padding:1.4rem;text-align:center;margin-bottom:1rem}
+.no-gps-icon{font-size:2.8rem;display:block;margin-bottom:.5rem}
+.no-gps-h{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--rose);margin-bottom:.35rem}
+.no-gps-p{color:var(--warm2);font-size:.88rem;line-height:1.5}
+
+/* ── PROGRESS ── */
+.ptk{display:flex;gap:.22rem;align-items:center;flex-wrap:wrap;margin-top:.65rem}
+.pst{width:30px;height:30px;border-radius:50%;border:2.5px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Playfair Display',serif;font-size:.82rem;transition:.3s;color:var(--warm2)}
+.pst.done{background:var(--sage2);border-color:var(--sage2);color:white}
+.pst.curr{background:var(--rose);border-color:var(--rose);color:white;animation:pulse 2s infinite}
+.pln{flex:1;height:2.5px;background:var(--border);border-radius:999px;min-width:10px;transition:.3s}
+.pln.done{background:var(--sage2)}
+
+/* ── CP CARDS (player) ── */
+.cpc{background:white;border-radius:var(--r);box-shadow:var(--shadow);padding:1.2rem;
+  margin-bottom:.85rem;border:2.5px solid transparent;transition:.3s}
+.cpc.done{border-color:var(--sage2);background:linear-gradient(135deg,white 85%,var(--sage3))}
+.cpc.active{border-color:var(--rose);background:linear-gradient(135deg,white 85%,var(--rose3))}
+.cpc.locked{opacity:.5}
+.cnum{display:inline-flex;width:28px;height:28px;border-radius:50%;
+  background:linear-gradient(135deg,var(--rose),var(--sage));color:white;
+  font-family:'Playfair Display',serif;font-size:.9rem;
+  align-items:center;justify-content:center;margin-right:.4rem;flex-shrink:0}
+.cnum.dn{background:linear-gradient(135deg,var(--sage2),var(--sage))}
+.ctr{display:flex;align-items:center;margin-bottom:.5rem;flex-wrap:wrap;gap:.3rem}
+.ctit{font-size:1.05rem;color:var(--warm);font-weight:800}
+
+/* ── DISTANCE BAR ── */
+.dbar{background:var(--cream);border-radius:10px;padding:.65rem .85rem;
+  display:flex;align-items:center;justify-content:space-between;gap:.7rem;
+  margin-bottom:.85rem;flex-wrap:wrap;border:1.5px solid var(--border)}
+.dlbl{font-weight:800;font-size:.85rem}
+.dok{color:var(--sage)}.dne{color:var(--gold)}.dfar{color:var(--rose)}
+.dtr{flex:1;height:6px;background:var(--border);border-radius:999px;overflow:hidden;min-width:60px}
+.dfi{height:100%;border-radius:999px;transition:width .6s}
+
+/* ── CODE ── */
+.cdw{display:flex;gap:.55rem;justify-content:center;margin:.85rem 0}
+.cdd{width:52px;height:60px;border:2.5px solid var(--border);border-radius:12px;text-align:center;
+  font-family:'Playfair Display',serif;font-size:1.7rem;color:var(--warm);outline:none;
+  transition:.2s;background:white}
+.cdd:focus{border-color:var(--rose);box-shadow:0 0 0 3px rgba(232,83,122,.15)}
+.hbox{background:var(--gold3);border:2px dashed var(--gold2);border-radius:11px;padding:.85rem;
+  margin-top:.65rem;font-style:italic;color:#6a4900;font-size:.9rem;animation:fi .3s ease}
+.ucon{margin-top:.85rem;padding-top:.85rem;border-top:2px dashed var(--border);animation:fi .45s ease}
+.clbl{font-weight:900;font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;color:var(--sage);margin-bottom:.3rem}
+@keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── VICTORY ── */
+.vict{background:linear-gradient(135deg,#fce4ec,var(--gold3),var(--sage3));
+  border:3px solid var(--gold2);border-radius:22px;padding:2.4rem 1.6rem;text-align:center;
+  box-shadow:0 10px 40px rgba(201,168,76,.25);animation:fi .6s ease}
+.vem{font-size:3rem;display:block;margin-bottom:.35rem;animation:spi .8s ease}
+@keyframes spi{from{transform:rotate(-20deg) scale(.5);opacity:0}to{transform:rotate(0) scale(1);opacity:1}}
+.vtit{font-family:'Playfair Display',serif;font-size:2rem;color:var(--rose);margin-bottom:.35rem}
+.vsub{color:var(--warm2);max-width:320px;margin:0 auto 1.2rem}
+
+/* ── TABLE ── */
+.twrap{overflow-x:auto;border-radius:13px;box-shadow:var(--shadow);background:white;border:1.5px solid var(--border)}
+table{width:100%;border-collapse:collapse}
+th{padding:.6rem .85rem;text-align:left;font-size:.73rem;font-weight:900;text-transform:uppercase;
+  letter-spacing:.07em;color:var(--warm2);border-bottom:2px solid var(--border);white-space:nowrap}
+td{padding:.7rem .85rem;border-bottom:1px solid var(--border);font-size:.85rem;vertical-align:middle}
+tr:last-child td{border-bottom:none}tr:hover td{background:#fdfaf7}
+
+/* ── MODAL ── */
+.bkd{position:fixed;inset:0;background:rgba(61,35,20,.4);backdrop-filter:blur(4px);
+  display:none;align-items:center;justify-content:center;z-index:600;padding:1rem}
+.bkd.open{display:flex}
+.modal{background:white;border-radius:22px;padding:1.7rem;width:100%;max-width:460px;
+  position:relative;box-shadow:0 20px 60px rgba(61,35,20,.2);max-height:90vh;overflow-y:auto}
+.mtit{font-family:'Playfair Display',serif;font-size:1.25rem;color:var(--rose);margin-bottom:1rem}
+.mcls{position:absolute;top:.85rem;right:.85rem;background:var(--border);border:none;border-radius:50%;
+  width:28px;height:28px;cursor:pointer;font-size:.9rem;color:var(--warm2);display:flex;align-items:center;justify-content:center}
+.mftr{display:flex;gap:.6rem;justify-content:flex-end;margin-top:1.1rem;padding-top:1rem;border-top:2px solid var(--border)}
+
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:var(--cream)}::-webkit-scrollbar-thumb{background:var(--rose2);border-radius:999px}
+
+@media(max-width:680px){
+  .mlay,.clay{flex-direction:column}.scol,.cright{width:100%}
+  .cleft{position:relative;top:0}
+  .cdd{width:44px;height:54px;font-size:1.5rem}
+}
+</style>
+</head>
+<body>
+
+<!-- ════════════════ LOGIN ════════════════ -->
+<div id="screen-login" class="screen on">
+  <div class="login-box">
+    <span class="logo-flower">🌸</span>
+    <h1 class="login-h1">Gymkana Floració</h1>
+    <p class="login-h2">Montoliu de Lleida · Demo 2025</p>
+    <div class="lfield"><label>Usuari</label><input id="lu" placeholder="nom d'usuari" onkeydown="if(event.key==='Enter')doLogin()"/></div>
+    <div class="lfield"><label>Contrasenya</label><input id="lp" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"/></div>
+    <div id="lerr"></div>
+    <button class="btn-login" onclick="doLogin()">🌸 Entrar a la Gymkana</button>
+    <div class="login-demo">
+      🔑 <strong>Admin:</strong> Florasio2026 / Montoliu2026<br>
+      👤 <strong>Jugador demo:</strong> visitant / florasio
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ APP ════════════════ -->
+<div id="screen-app" class="screen">
+  <div class="topbar">
+    <div class="brand">
+      <div>
+        <div class="brand-text">🌸 Gymkana Floració</div>
+        <div class="brand-sub">Montoliu de Lleida</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:.55rem">
+      <span id="tuser" style="color:rgba(255,255,255,.82);font-size:.8rem;font-weight:800"></span>
+      <button class="chip" onclick="doLogout()">Sortir</button>
+    </div>
+  </div>
+  <div class="wrap">
+
+    <!-- ── VISTA ADMIN ── -->
+    <div id="v-admin" style="display:none">
+      <div class="tabs">
+        <button class="tab on" onclick="aTab('mapa',this)">🗺️ Mapa</button>
+        <button class="tab" onclick="aTab('modes',this)">🎪 Modes</button>
+        <button class="tab" onclick="aTab('jugadors',this)">👥 Jugadors</button>
+      </div>
+
+      <!-- MAPA -->
+      <div id="at-mapa">
+        <div class="sec-hdr">
+          <h2 class="sec-h">🗺️ Mapa General</h2>
+          <span class="badge bb">OpenStreetMap · Carrers reals</span>
+        </div>
+        <div class="strow" id="a-stats"></div>
+        <div class="mlay">
+          <div class="mcol">
+            <div class="map-search" id="sw-admin">
+              <div class="sbox">
+                <span style="font-size:.9rem">🔍</span>
+                <input id="si-admin" placeholder="Busca un carrer o lloc..." oninput="sIn('admin')" onkeydown="if(event.key==='Escape')sCl('admin')"/>
+                <span class="sspin" id="sl-admin" style="display:none">cercant…</span>
+                <button class="scl" id="sc-admin" style="display:none" onclick="sCl('admin')">✕</button>
+              </div>
+              <div class="sdrop" id="sd-admin"></div>
+            </div>
+            <div class="map-outer"><div id="admin-map" style="height:400px;width:100%"></div></div>
+            <div class="mleg" id="a-leg"></div>
+          </div>
+          <div class="scol">
+            <div class="lcard"><div class="lhdr">👥 Jugadors</div><div id="a-pl"></div></div>
+            <div class="lcard"><div class="lhdr">📍 Checkpoints</div><div id="a-cp"></div></div>
+          </div>
+        </div>
+        <div class="alert ai">💡 Fes clic sobre jugadors o checkpoints per centrar el mapa. Les posicions s'actualitzen en temps real quan els jugadors usen l'app al mòbil.</div>
+      </div>
+
+      <!-- MODES -->
+      <div id="at-modes" style="display:none">
+        <div id="modes-lv">
+          <div class="sec-hdr">
+            <h2 class="sec-h">🎪 Modes de Joc</h2>
+            <button class="btn btn-rose" onclick="showCreate()">✨ Nou Mode</button>
+          </div>
+          <div id="modes-con"></div>
+        </div>
+        <div id="create-v" style="display:none">
+          <div class="sec-hdr">
+            <h2 class="sec-h">✨ Crear Mode</h2>
+            <button class="btn btn-ghost btn-sm" onclick="hideCreate()">← Tornar</button>
+          </div>
+          <div id="cmsg" style="display:none" class="alert"></div>
+          <div class="card" style="margin-bottom:1rem">
+            <div class="field"><label>Nom de la gymkana</label><input id="m-t" placeholder="Ex: Gymkana de la Floració 🌸" oninput="chkSave()" style="font-size:1rem"/></div>
+            <div class="field" style="margin-bottom:0"><label>Descripció per als participants</label><textarea id="m-d" placeholder="Descriu l'aventura pels jugadors..."></textarea></div>
+          </div>
+          <div class="clay">
+            <div class="cleft">
+              <div class="mhint">🖱️ Fes clic al mapa per col·locar checkpoints · Arrossega per ajustar</div>
+              <div class="map-search" id="sw-create">
+                <div class="sbox">
+                  <span style="font-size:.9rem">🔍</span>
+                  <input id="si-create" placeholder="Busca un carrer per navegar..." oninput="sIn('create')" onkeydown="if(event.key==='Escape')sCl('create')"/>
+                  <span class="sspin" id="sl-create" style="display:none">cercant…</span>
+                  <button class="scl" id="sc-create" style="display:none" onclick="sCl('create')">✕</button>
+                </div>
+                <div class="sdrop" id="sd-create"></div>
+              </div>
+              <div class="map-outer"><div id="create-map" style="height:440px;width:100%"></div></div>
+              <p style="font-size:.76rem;color:var(--warm2);margin-top:.4rem;text-align:center">Clic al mapa per afegir checkpoints · Arrossega el marcador per ajustar la posició</p>
+            </div>
+            <div class="cright">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem">
+                <h3 style="font-family:'Playfair Display',serif;font-size:1rem;color:var(--warm2)">📍 Checkpoints</h3>
+                <span id="cp-cnt" class="badge br">0</span>
+              </div>
+              <div id="create-cpl"></div>
+              <button id="save-btn" class="btn btn-rose btn-full btn-lg" style="margin-top:.85rem" onclick="saveMode()" disabled>💾 Guardar Gymkana</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- JUGADORS -->
+      <div id="at-jugadors" style="display:none">
+        <div class="sec-hdr">
+          <h2 class="sec-h">👥 Jugadors</h2>
+          <button class="btn btn-rose" onclick="openNP()">➕ Nou Jugador</button>
+        </div>
+        <div id="pl-msg" style="display:none" class="alert"></div>
+        <div class="twrap">
+          <table>
+            <thead><tr><th>Usuari</th><th>Contrasenya</th><th>Estat</th><th>Mode assignat</th><th>Progrés</th><th>Accions</th></tr></thead>
+            <tbody id="pl-tb"></tbody>
+          </table>
+        </div>
+        <div id="no-pl" class="card" style="text-align:center;padding:2.5rem;display:none">
+          <div style="font-size:2.5rem;margin-bottom:.5rem">👥</div>
+          <p style="color:var(--warm2)">Cap jugador creat. Crea el primer!</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── VISTA JUGADOR ── -->
+    <div id="v-player" style="display:none">
+      <div class="gpill"><div class="gdot wait" id="gdot"></div><span id="glbl">Cercant GPS...</span></div>
+
+      <!-- Banner quan no hi ha GPS -->
+      <div id="no-gps-banner" class="no-gps-banner" style="display:none">
+        <span class="no-gps-icon">📡</span>
+        <h3 class="no-gps-h">GPS no detectat</h3>
+        <p class="no-gps-p">Cal activar el GPS del teu dispositiu per participar en la gymkana.<br><br>
+          <strong>Android:</strong> Configuració → Ubicació → Activar<br>
+          <strong>iPhone:</strong> Configuració → Privadesa → Serveis d'ubicació → Activar<br><br>
+          Un cop activat, torna a obrir l'app al navegador.</p>
+        <button class="btn btn-rose btn-lg" style="margin-top:1rem" onclick="startGPS()">🔄 Tornar a intentar</button>
+      </div>
+
+      <div id="player-game-content">
+        <div class="map-search" id="sw-player">
+          <div class="sbox">
+            <span style="font-size:.9rem">🔍</span>
+            <input id="si-player" placeholder="Busca un carrer o lloc..." oninput="sIn('player')" onkeydown="if(event.key==='Escape')sCl('player')"/>
+            <span class="sspin" id="sl-player" style="display:none">cercant…</span>
+            <button class="scl" id="sc-player" style="display:none" onclick="sCl('player')">✕</button>
+          </div>
+          <div class="sdrop" id="sd-player"></div>
+        </div>
+        <div class="map-outer" style="margin-bottom:.85rem">
+          <div id="player-map" style="height:260px;width:100%"></div>
+        </div>
+        <div class="card rose" style="margin-bottom:.85rem">
+          <h2 style="font-family:'Playfair Display',serif;font-size:1.25rem;color:var(--rose);margin-bottom:.15rem" id="p-mt"></h2>
+          <p style="color:var(--warm2);font-size:.85rem" id="p-md"></p>
+          <div class="ptk" id="p-prog"></div>
+        </div>
+        <div id="p-msg" style="display:none" class="alert"></div>
+        <div id="p-vict" style="display:none" class="vict">
+          <span class="vem">🏆🌸🎉</span>
+          <h2 class="vtit">Enhorabona!</h2>
+          <p class="vsub">Has completat la gymkana de Montoliu! 🌺</p>
+          <button class="btn btn-rose btn-lg" onclick="resetGame()">Tornar a jugar</button>
+        </div>
+        <div id="p-cards"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL NOU JUGADOR -->
+<div id="mnp" class="bkd" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal">
+    <div class="mtit">➕ Nou Jugador</div>
+    <button class="mcls" onclick="$('mnp').classList.remove('open')">✕</button>
+    <div id="nperr" style="display:none" class="alert ae"></div>
+    <div class="field"><label>Nom d'usuari</label><input id="np-u" placeholder="ex: equip_roses"/></div>
+    <div class="field"><label>Contrasenya</label><input id="np-p" type="text" placeholder="min. 4 caràcters"/><small>👁 Visible per poder comunicar-la al jugador</small></div>
+    <div class="field"><label>Mode assignat</label><select id="np-m"><option value="">— Sense mode assignat —</option></select></div>
+    <div class="field" style="display:flex;align-items:center;gap:.65rem">
+      <input type="checkbox" id="np-a" checked style="width:auto;margin:0"/>
+      <label for="np-a" style="margin:0;font-weight:800;font-size:.85rem">Compte actiu</label>
+    </div>
+    <div class="mftr">
+      <button class="btn btn-ghost" onclick="$('mnp').classList.remove('open')">Cancel·lar</button>
+      <button class="btn btn-rose" onclick="saveNP()">💾 Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL EDITAR JUGADOR -->
+<div id="mep" class="bkd" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal">
+    <div class="mtit">✏️ Editar Jugador</div>
+    <button class="mcls" onclick="$('mep').classList.remove('open')">✕</button>
+    <input type="hidden" id="ep-id"/>
+    <div class="field"><label>Nom d'usuari</label><input id="ep-u"/></div>
+    <div class="field"><label>Nova contrasenya (deixa buit per no canviar)</label><input id="ep-p" type="text" placeholder="nova contrasenya..."/></div>
+    <div class="field"><label>Mode assignat</label><select id="ep-m"><option value="">— Sense mode —</option></select></div>
+    <div class="field" style="display:flex;align-items:center;gap:.65rem">
+      <input type="checkbox" id="ep-a" style="width:auto;margin:0"/>
+      <label for="ep-a" style="margin:0;font-weight:800;font-size:.85rem">Compte actiu</label>
+    </div>
+    <div class="mftr">
+      <button class="btn btn-ghost" onclick="$('mep').classList.remove('open')">Cancel·lar</button>
+      <button class="btn btn-rose" onclick="saveEP()">💾 Guardar canvis</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════ LEAFLET (carrega diferida) ════
+(function(){
+  var s=document.createElement('script');
+  s.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+  s.crossOrigin=''; s.async=true;
+  document.head.appendChild(s);
+})();
+
+// ════ CONFIG ════
+const ADMIN_USER='Florasio2026', ADMIN_PASS='Montoliu2026';
+const CTR=[41.5606,0.5888]; // Montoliu de Lleida
+
+// ════ RUTA DEMO MONTOLIU ════
+const DEMO_MODE={
+  id:'montoliu-demo',
+  t:'Gymkana de la Floració 🌸',
+  desc:'Descobreix els racons més especials de Montoliu de Lleida seguint aquesta ruta per les places, carrers i indrets amb història del nostre poble.',
+  dat:'2025',
+  cps:[
+    {id:'m1',o:1,
+     t:'Plaça Major',
+     d:'El cor del poble! La Plaça Major de Montoliu conserva l\'essència medieval del nostre municipi. Des d\'aquí es pot veure l\'Ajuntament i alguns dels edificis més antics del poble.',
+     h:'Busca el banc de pedra a l\'entrada de la plaça. Sota seu hi ha la primera lletra del codi.',
+     lat:41.5607,lng:0.5893,r:50,ut:'code',c:'1234',tp:'normal'},
+    {id:'m2',o:2,
+     t:'Església de la Nativitat',
+     d:'L\'Església Parroquial dedicada a la Nativitat de Nostra Senyora fou construïda al segle XVIII amb les pedres del castell de Montoliu. El seu campanar rodó sobre basament quadrat és únic a la comarca.',
+     h:'Fixa\'t en les inicials gravades a la porta principal de l\'església. El codi és l\'any de la construcció, en ordre invers.',
+     lat:41.5613,lng:0.5879,r:50,ut:'code',c:'2025',tp:'normal'},
+    {id:'m3',o:3,
+     t:'La Cooperativa del Camp',
+     d:'La Cooperativa del Camp és el centre social i econòmic del poble. Cada any, el dia de la Festa Major, aquí les colles presenten les seves cassoles i tot el poble menja plegat.',
+     h:'Quantes finestres té la façana principal? Multiplica per 11. Aquí és el teu codi.',
+     lat:41.5600,lng:0.5899,r:55,ut:'code',c:'3366',tp:'normal'},
+    {id:'m4',o:4,
+     t:'El Canal d\'Urgell',
+     d:'El Canal d\'Urgell és una de les obres d\'enginyeria hidràulica més importants de Catalunya. Al seu pas per Montoliu rega les hortes que han donat vida al poble durant segles.',
+     h:'Mira cap al nord des d\'aquí. Quin color tenen les portes del molí? És el codi de la primavera.',
+     lat:41.5620,lng:0.5871,r:60,ut:'gps',c:'',tp:'normal'},
+    {id:'m5',o:5,
+     t:'L\'Abellar i els Pantamolls 🏆',
+     d:'Has arribat al final! L\'Abellar és la zona de bosc de ribera al costat del Segre. Els Pantamolls de Montoliu és un dels últims boscos de ribera conservats del Segrià. Felicitats per completar la Gymkana de la Floració!',
+     h:'Escolta... Sents el soroll de l\'aigua? Estàs just on el poble i la natura es troben.',
+     lat:41.5635,lng:0.5858,r:70,ut:'gps',c:'',tp:'final'},
+  ]
+};
+
+// ════ STORAGE ════
+const lsG=(k,d)=>{try{const v=localStorage.getItem(k);return v!==null?JSON.parse(v):d;}catch{return d;}};
+const lsS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch{}};
+const gU=()=>lsG('gk_u',[]);const sU=v=>lsS('gk_u',v);
+const gM=()=>{const ms=lsG('gk_m',[]);if(!ms.find(m=>m.id==='montoliu-demo'))ms.unshift(DEMO_MODE);return ms;};
+const sM=v=>lsS('gk_m',v);
+const gP=u=>lsG('gk_p_'+u,[]);const sP=(u,v)=>lsS('gk_p_'+u,v);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const hav=(a,b,c,d)=>{const R=6371000,dL=(c-a)*Math.PI/180,dN=(d-b)*Math.PI/180,x=Math.sin(dL/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(dN/2)**2;return R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));};
+
+// Jugador demo inicial
+(function initDemoPlayer(){
+  let users=gU();
+  if(!users.find(u=>u.u==='visitant'))
+    users.push({id:9001,u:'visitant',p:'florasio',a:true,mid:'montoliu-demo'});
+  sU(users);
+})();
+
+// ════ AUTH ════
+function doLogin(){
+  const u=$('lu').value.trim(),p=$('lp').value;
+  $('lerr').style.display='none';$('lerr').textContent='';
+  if(u===ADMIN_USER&&p===ADMIN_PASS){enter({u,role:'admin'});return;}
+  const f=gU().find(x=>x.u===u&&x.p===p);
+  if(f){if(!f.a){err('Compte no actiu. Contacta l\'administrador.');return;}enter({u,role:'player',mid:f.mid});return;}
+  err('Usuari o contrasenya incorrectes');
+}
+function err(t){const e=$('lerr');e.textContent='❌ '+t;e.style.display='block';}
+
+function enter(s){
+  lsS('gk_s',s);
+  $('screen-login').classList.remove('on');
+  $('screen-app').classList.add('on');
+  $('tuser').textContent=s.u+(s.role==='admin'?' 🔑':' 👤');
+  if(s.role==='admin'){$('v-admin').style.display='block';$('v-player').style.display='none';aTab('mapa',document.querySelector('#v-admin .tab'));}
+  else{$('v-admin').style.display='none';$('v-player').style.display='block';startGame(s.u,s.mid);}
+}
+function doLogout(){
+  lsS('gk_s',null);dmaps();clearGPS();
+  $('screen-app').classList.remove('on');$('screen-login').classList.add('on');
+  $('lu').value='';$('lp').value='';$('lerr').style.display='none';
+  $('v-admin').style.display='none';$('v-player').style.display='none';
+}
+window.addEventListener('load',()=>{const s=lsG('gk_s',null);if(s&&s.u)enter(s);});
+
+// ════ ADMIN TABS ════
+function aTab(n,btn){
+  ['mapa','modes','jugadors'].forEach(t=>$('at-'+t).style.display=t===n?'block':'none');
+  document.querySelectorAll('#v-admin .tab').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  if(n==='mapa'){rAdminUI();setTimeout(()=>{initAdminMap();if(aMap)aMap.invalidateSize();},150);}
+  if(n==='modes')rModes();
+  if(n==='jugadors')rPlayers();
+}
+
+// ════ SEARCH (Nominatim) ════
+const sDb={};const sPins={};
+function sIn(ctx){
+  const q=$('si-'+ctx).value.trim();
+  $('sc-'+ctx).style.display=q?'flex':'none';
+  clearTimeout(sDb[ctx]);
+  if(q.length<3){$('sd-'+ctx).classList.remove('open');return;}
+  sDb[ctx]=setTimeout(()=>doS(ctx,q),430);
+}
+async function doS(ctx,q){
+  $('sl-'+ctx).style.display='inline';
+  try{
+    const r=await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&format=json&limit=6&countrycodes=es&accept-language=ca`);
+    const d=await r.json();$('sl-'+ctx).style.display='none';
+    if(!d.length){$('sd-'+ctx).classList.remove('open');return;}
+    $('sd-'+ctx).innerHTML=d.map(x=>`<div class="sitem" onclick="goTo('${ctx}',${x.lat},${x.lon},'${x.display_name.replace(/'/g,"\\'")}')"><div class="sn">${x.display_name.split(',')[0]}</div><div class="ss">${x.display_name.split(',').slice(1,3).join(',')}</div></div>`).join('');
+    $('sd-'+ctx).classList.add('open');
+  }catch{$('sl-'+ctx).style.display='none';}
+}
+function goTo(ctx,lat,lng,name){
+  const map=ctx==='admin'?aMap:ctx==='create'?cMap:pMap;
+  const L=window.L;if(!map||!L)return;
+  if(sPins[ctx]){try{sPins[ctx].remove();}catch{}}
+  map.flyTo([+lat,+lng],17,{animate:true,duration:.75});
+  sPins[ctx]=L.marker([+lat,+lng],{icon:L.divIcon({html:`<div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--rose),var(--sage));border:3px solid white;box-shadow:0 4px 14px rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center;font-size:.95rem">📍</div>`,className:'',iconSize:[32,32],iconAnchor:[16,16]})}).addTo(map).bindPopup(`<strong>${name.split(',')[0]}</strong>`).openPopup();
+  $('si-'+ctx).value=name.split(',')[0];$('sd-'+ctx).classList.remove('open');
+}
+function sCl(ctx){
+  $('si-'+ctx).value='';$('sc-'+ctx).style.display='none';$('sd-'+ctx).classList.remove('open');
+  if(sPins[ctx]){try{sPins[ctx].remove();sPins[ctx]=null;}catch{}}
+}
+document.addEventListener('click',e=>{
+  ['admin','create','player'].forEach(ctx=>{const w=$('sw-'+ctx);if(w&&!w.contains(e.target))$('sd-'+ctx).classList.remove('open');});
+});
+
+// ════ ADMIN MAP ════
+let aMap=null;const aCM={},aPM={};
+function rAdminUI(){
+  const modes=gM(),users=gU();
+  const allCps=modes.flatMap(m=>(m.cps||[]).map(c=>({...c,mN:m.t})));
+  const tD=users.reduce((s,u)=>s+gP(u.u).length,0);
+  const mx=users.length*(allCps.length||1);
+  $('a-stats').innerHTML=`
+    <div class="sp"><div class="sn2">${modes.length}</div><div class="sl">Modes</div></div>
+    <div class="sp"><div class="sn2" style="color:var(--sage)">${users.filter(u=>u.a).length}</div><div class="sl">Jugadors actius</div></div>
+    <div class="sp"><div class="sn2" style="color:var(--rose2)">${allCps.length}</div><div class="sl">Checkpoints</div></div>
+    <div class="sp"><div class="sn2" style="color:var(--gold)">${Math.round(tD/mx*100)||0}%</div><div class="sl">Progrés</div></div>`;
+  $('a-pl').innerHTML=!users.length?'<div style="padding:.9rem;text-align:center;font-size:.8rem;color:var(--warm2)">Cap jugador</div>':
+    users.map((u,i)=>`<div class="lrow" onclick="fAP(${i})"><div class="pav" style="background:${['#e8537a','#2d6a4f','#c9a84c','#7b2fff'][i%4]}">${u.u.slice(0,2).toUpperCase()}</div><div style="flex:1;min-width:0"><div class="pnm">${esc(u.u)}</div><div class="psb">${gP(u.u).length} fets · <span style="color:${u.a?'var(--sage)':'var(--rose)'}">${u.a?'actiu':'inactiu'}</span></div></div></div>`).join('');
+  $('a-cp').innerHTML=!allCps.length?'<div style="padding:.9rem;text-align:center;font-size:.8rem;color:var(--warm2)">Cap checkpoint</div>':
+    allCps.map((c,i)=>`<div class="lrow" onclick="fAC(${i})"><div class="pav" style="background:linear-gradient(135deg,var(--rose),var(--sage))">${c.o}</div><div style="flex:1;min-width:0"><div class="pnm">${esc(c.t)}</div><div class="psb">${esc(c.mN)}</div></div></div>`).join('');
+  $('a-leg').innerHTML='<div class="li"><div class="ld" style="background:linear-gradient(135deg,var(--rose),var(--sage))"></div>Checkpoint</div>'+
+    users.map((u,i)=>`<div class="li"><div class="ld" style="background:${['#e8537a','#2d6a4f','#c9a84c','#7b2fff'][i%4]}"></div>${esc(u.u)}</div>`).join('');
+}
+
+function initAdminMap(){
+  if(aMap)return;
+  const L=window.L;if(!L){setTimeout(initAdminMap,300);return;}
+  aMap=L.map('admin-map',{preferCanvas:true}).setView(CTR,15);
+  addOsmLayer(L,aMap);
+  rAdminMarkers();
+}
+function addOsmLayer(L,map){
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+    maxZoom:19,
+    attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+  }).addTo(map);
+}
+function rAdminMarkers(){
+  const L=window.L;if(!L||!aMap)return;
+  const modes=gM(),users=gU();
+  const allCps=modes.flatMap(m=>m.cps||[]);
+  Object.values(aCM).forEach(x=>{try{x.m.remove();x.c.remove();}catch{}});Object.keys(aCM).forEach(k=>delete aCM[k]);
+  Object.values(aPM).forEach(x=>{try{x.remove();}catch{}});Object.keys(aPM).forEach(k=>delete aPM[k]);
+  allCps.forEach(cp=>{
+    const ic=L.divIcon({html:`<div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--rose),var(--sage));border:3px solid white;box-shadow:0 4px 14px rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:1rem;color:white">${cp.o}</div>`,className:'',iconSize:[40,40],iconAnchor:[20,20]});
+    const m=L.marker([cp.lat,cp.lng],{icon:ic}).addTo(aMap);
+    m.bindPopup(`<div style="font-family:Nunito,sans-serif;min-width:160px"><strong style="color:var(--rose)">${cp.o}. ${esc(cp.t)}</strong><br><small>${esc(cp.d||'').slice(0,80)}...</small><br><small style="color:#aaa">🎯 ${cp.r}m</small></div>`);
+    const c=L.circle([cp.lat,cp.lng],{radius:cp.r,color:'#e8537a',fillColor:'#e8537a',fillOpacity:.1,weight:2,dashArray:'6,5'}).addTo(aMap);
+    aCM[cp.id]={m,c};
+  });
+  users.forEach((u,i)=>{
+    if(!u.a)return;
+    const mode=modes.find(m=>m.id===u.mid),prog=gP(u.u);
+    const cps=mode?mode.cps||[]:[];
+    let lat=CTR[0]+(i*.003),lng=CTR[1]+(i*.002);
+    if(cps.length){const last=cps.filter(c=>prog.includes(c.id)).pop()||cps[0];lat=last.lat+(Math.random()*.0005-.00025);lng=last.lng+(Math.random()*.0005-.00025);}
+    const col=['#e8537a','#2d6a4f','#c9a84c','#7b2fff'][i%4];
+    const ic=L.divIcon({html:`<div style="position:relative;width:34px;height:34px"><div style="width:34px;height:34px;border-radius:50%;background:${col};border:3px solid white;box-shadow:0 3px 10px rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center;font-size:.9rem">👤</div><div style="position:absolute;bottom:-3px;right:-7px;background:white;border:2px solid ${col};border-radius:999px;font-size:.58rem;font-weight:900;padding:1px 4px;font-family:Nunito,sans-serif;color:${col};white-space:nowrap">${prog.length}/${cps.length}</div></div>`,className:'',iconSize:[34,34],iconAnchor:[17,17]});
+    const mk=L.marker([lat,lng],{icon:ic}).addTo(aMap);
+    mk.bindPopup(`<strong style="color:${col}">${esc(u.u)}</strong><br><small>${prog.length}/${cps.length} checkpoints</small>`);
+    aPM[u.u]={marker:mk,lat,lng};
+  });
+  const pts=allCps.map(c=>[c.lat,c.lng]);
+  if(pts.length>1)aMap.fitBounds(L.latLngBounds(pts),{padding:[45,45],maxZoom:17});
+  else if(pts.length===1)aMap.setView(pts[0],16);
+}
+function fAP(i){if(!aMap)return;const u=gU()[i];if(!u||!aPM[u.u])return;const d=aPM[u.u];aMap.flyTo([d.lat,d.lng],18,{animate:true,duration:.7});setTimeout(()=>d.marker.openPopup(),800);}
+function fAC(i){if(!aMap)return;const modes=gM();const allCps=modes.flatMap(m=>m.cps||[]);const cp=allCps[i];if(!cp)return;aMap.flyTo([cp.lat,cp.lng],18,{animate:true,duration:.7});}
+
+// ════ CREATE MODE ════
+let cMap=null,nCps=[],selId=null;
+function showCreate(){$('modes-lv').style.display='none';$('create-v').style.display='block';nCps=[];selId=null;$('m-t').value='';$('m-d').value='';$('cmsg').style.display='none';rCreateCps();setTimeout(()=>{initCMap();if(cMap)cMap.invalidateSize();},150);}
+function hideCreate(){if(cMap){try{cMap.remove();}catch{}cMap=null;}nCps=[];selId=null;$('create-v').style.display='none';$('modes-lv').style.display='block';rModes();}
+function initCMap(){
+  const L=window.L;if(!L){setTimeout(initCMap,300);return;}
+  if(cMap){try{cMap.remove();}catch{}cMap=null;}
+  cMap=L.map('create-map',{preferCanvas:true}).setView(CTR,15);
+  addOsmLayer(L,cMap);
+  cMap.on('click',e=>{if(e.originalEvent.target.classList.contains('leaflet-marker-icon'))return;addCP(e.latlng.lat,e.latlng.lng);});
+  $('create-map').style.cursor='crosshair';
+}
+const cpC=t=>t==='final'?'linear-gradient(135deg,var(--gold2),var(--gold))':'linear-gradient(135deg,var(--rose),var(--sage))';
+const cpCF=t=>t==='final'?'#c9a84c':'#e8537a';
+function mkIco(L,cp){const tc=cp.tp==='final'?'var(--warm)':'white';return L.divIcon({html:`<div style="width:40px;height:40px;border-radius:50%;background:${cpC(cp.tp)};border:3px solid white;box-shadow:0 4px 14px rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:1rem;color:${tc}">${cp.o}</div>`,className:'',iconSize:[40,40],iconAnchor:[20,20]});}
+function addCP(lat,lng){
+  const L=window.L;if(!L||!cMap)return;
+  const id='c'+Date.now(),o=nCps.length+1;
+  const cp={id,o,lat,lng,t:'Checkpoint '+o,d:'',h:'',r:40,ut:'gps',c:'',tp:'normal',_m:null,_c:null};
+  const marker=L.marker([lat,lng],{icon:mkIco(L,cp),draggable:true}).addTo(cMap);
+  marker.on('dragend',e=>{const p=e.target.getLatLng();const x=nCps.find(c=>c.id===id);if(!x)return;x.lat=p.lat;x.lng=p.lng;if(x._c)x._c.setLatLng([p.lat,p.lng]);const el=$('cc-'+id);if(el)el.textContent=`📍 ${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}`;});
+  marker.on('click',()=>selCP(id));
+  const circle=L.circle([lat,lng],{radius:cp.r,color:cpCF(cp.tp),fillColor:cpCF(cp.tp),fillOpacity:.1,weight:2,dashArray:'6,5'}).addTo(cMap);
+  cp._m=marker;cp._c=circle;nCps.push(cp);selCP(id);rCreateCps();chkSave();
+}
+function selCP(id){selId=id;rCreateCps();setTimeout(()=>{const el=$('cpb-'+id);if(!el)return;el.scrollIntoView({behavior:'smooth',block:'nearest'});const bd=$('cpbd-'+id);if(bd)bd.classList.add('op');},60);}
+function rmCP(id){const i=nCps.findIndex(c=>c.id===id);if(i<0)return;const cp=nCps[i];try{cp._m&&cp._m.remove();cp._c&&cp._c.remove();}catch{}nCps.splice(i,1);nCps.forEach((c,j)=>{c.o=j+1;if(c._m&&window.L)c._m.setIcon(mkIco(window.L,c));});if(selId===id)selId=nCps.length?nCps[nCps.length-1].id:null;rCreateCps();chkSave();}
+function updCP(id,f,v){const cp=nCps.find(c=>c.id===id);if(!cp)return;cp[f]=v;if(f==='r'&&cp._c)cp._c.setRadius(+v);if(f==='tp'&&cp._m&&window.L){cp._m.setIcon(mkIco(window.L,cp));if(cp._c)cp._c.setStyle({color:cpCF(v),fillColor:cpCF(v)});}if(f==='t'){const el=$('cbt-'+id);if(el)el.textContent=v||'Checkpoint '+cp.o;}chkSave();}
+function togUT(id,v,btn){updCP(id,'ut',v);btn.parentElement.querySelectorAll('.tog').forEach(b=>b.classList.remove('on'));btn.classList.add('on');const cd=$('ccd-'+id);if(cd)cd.style.display=(v==='code'||v==='both')?'block':'none';}
+function togTP(id,v,btn){updCP(id,'tp',v);btn.parentElement.querySelectorAll('.tog').forEach(b=>b.classList.remove('on'));btn.classList.add('on');}
+function togBd(id){const bd=$('cpbd-'+id);if(bd)bd.classList.toggle('op');}
+function fCM(id){const cp=nCps.find(c=>c.id===id);if(!cp||!cMap)return;cMap.flyTo([cp.lat,cp.lng],17,{animate:true,duration:.5});}
+function rCreateCps(){
+  const l=$('create-cpl');$('cp-cnt').textContent=nCps.length;
+  if(!nCps.length){l.innerHTML='<div style="text-align:center;padding:2rem;color:var(--warm2);font-size:.88rem"><div style="font-size:2.5rem;margin-bottom:.5rem">🗺️</div>Fes clic al mapa per afegir el primer checkpoint</div>';return;}
+  l.innerHTML=nCps.map(cp=>{
+    const sel=selId===cp.id,sc=cp.ut==='code'||cp.ut==='both';
+    return `<div class="cpb ${sel?'sel':''}" id="cpb-${cp.id}">
+      <div class="cpbh" onclick="togBd('${cp.id}');selCP('${cp.id}')">
+        <div class="cpbn" style="background:${cpC(cp.tp)}">${cp.o}</div>
+        <span class="cpbt" id="cbt-${cp.id}">${esc(cp.t)}</span>
+        <div style="display:flex;gap:.25rem;flex-shrink:0;margin-left:.3rem">
+          <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();fCM('${cp.id}')" style="padding:.22rem .4rem">🎯</button>
+          <button class="btn btn-red btn-sm" onclick="event.stopPropagation();rmCP('${cp.id}')" style="padding:.22rem .4rem">✕</button>
+        </div>
+      </div>
+      <div class="cpbd ${sel?'op':''}" id="cpbd-${cp.id}">
+        <div class="field"><label>Títol</label><input value="${esc(cp.t)}" oninput="updCP('${cp.id}','t',this.value)"/></div>
+        <div class="field"><label>Descripció</label><textarea oninput="updCP('${cp.id}','d',this.value)">${esc(cp.d)}</textarea></div>
+        <div class="field"><label>Pista 💡</label><input value="${esc(cp.h)}" oninput="updCP('${cp.id}','h',this.value)" placeholder="Opcional..."/></div>
+        <div class="field"><label>Radi: <strong id="cpr-${cp.id}">${cp.r}m</strong></label>
+          <input type="range" min="10" max="300" value="${cp.r}" style="width:100%;accent-color:var(--rose)" oninput="updCP('${cp.id}','r',+this.value);$('cpr-${cp.id}').textContent=this.value+'m'"/></div>
+        <div style="margin-bottom:.65rem"><label style="font-weight:900;font-size:.76rem;color:var(--warm2);display:block;margin-bottom:.3rem;text-transform:uppercase;letter-spacing:.06em">Desbloqueja per</label>
+          <div class="togrow">
+            <button class="tog ${cp.ut==='gps'?'on':''}" onclick="togUT('${cp.id}','gps',this)">📍 GPS</button>
+            <button class="tog ${cp.ut==='code'?'on':''}" onclick="togUT('${cp.id}','code',this)">🔢 Codi</button>
+            <button class="tog ${cp.ut==='both'?'on':''}" onclick="togUT('${cp.id}','both',this)">📍+🔢</button>
+          </div>
+        </div>
+        <div class="field" id="ccd-${cp.id}" style="display:${sc?'block':'none'}">
+          <label>Codi secret (4 xifres)</label>
+          <input type="text" inputmode="numeric" maxlength="4" value="${esc(cp.c)}"
+            oninput="updCP('${cp.id}','c',this.value.replace(/\\D/g,'').slice(0,4));this.value=this.value.replace(/\\D/g,'').slice(0,4)"
+            placeholder="1234" style="letter-spacing:.4em;font-family:'Playfair Display',serif;font-size:1.3rem;text-align:center"/>
+        </div>
+        <div style="margin-bottom:.65rem"><label style="font-weight:900;font-size:.76rem;color:var(--warm2);display:block;margin-bottom:.3rem;text-transform:uppercase;letter-spacing:.06em">Tipus</label>
+          <div class="togrow">
+            <button class="tog ${cp.tp==='normal'?'on':''}" onclick="togTP('${cp.id}','normal',this)">Normal</button>
+            <button class="tog ${cp.tp==='final'?'on':''}" onclick="togTP('${cp.id}','final',this)">🏆 Final</button>
+          </div>
+        </div>
+        <p id="cc-${cp.id}" style="font-size:.73rem;color:var(--warm2)">📍 ${cp.lat.toFixed(5)}, ${cp.lng.toFixed(5)} · Arrossega el marcador per ajustar</p>
+      </div>
+    </div>`;
+  }).join('');
+}
+function chkSave(){$('save-btn').disabled=!($('m-t').value.trim()&&nCps.length>0&&nCps.every(c=>c.t.trim()));}
+$('m-t').addEventListener('input',chkSave);
+function saveMode(){
+  const t=$('m-t').value.trim();if(!t||!nCps.length)return;
+  const modes=gM();modes.push({id:Date.now(),t,desc:$('m-d').value.trim(),dat:new Date().toLocaleDateString('ca'),cps:nCps.map(c=>({id:c.id,o:c.o,t:c.t,d:c.d,h:c.h,lat:c.lat,lng:c.lng,r:c.r,ut:c.ut,c:c.c,tp:c.tp}))});
+  sM(modes);const cm=$('cmsg');cm.className='alert as';cm.textContent='🎉 Gymkana guardada!';cm.style.display='flex';
+  setTimeout(hideCreate,1400);
+}
+
+// ════ MODES LIST ════
+function rModes(){
+  const modes=gM();
+  $('modes-con').innerHTML=modes.map(m=>`
+    <div class="card">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:.5rem">
+        <div><h3 style="font-family:'Playfair Display',serif;font-size:1rem">${esc(m.t)}</h3>
+          <div style="font-size:.8rem;color:var(--warm2)">${(m.cps||[]).length} checkpoints · ${m.dat||''}</div>
+          ${m.desc?`<p style="font-size:.82rem;color:var(--warm2);margin-top:.3rem">${esc(m.desc).slice(0,120)}…</p>`:''}
+        </div>
+        <div style="display:flex;gap:.4rem;align-items:center;flex-wrap:wrap">
+          <span class="badge bg">Actiu</span>
+          ${m.id!=='montoliu-demo'?`<button class="btn btn-red btn-sm" onclick="delMode('${m.id}')">🗑</button>`:'<span class="badge by">Demo</span>'}
+        </div>
+      </div>
+    </div>`).join('');
+}
+function delMode(id){if(!confirm('Eliminar aquest mode?'))return;sM(gM().filter(m=>m.id!==id));rModes();}
+
+// ════ PLAYERS ════
+function rPlayers(){
+  const users=gU(),modes=gM();const mm={};modes.forEach(m=>mm[m.id]=m.t);
+  const tb=$('pl-tb'),no=$('no-pl');
+  if(!users.length){tb.innerHTML='';no.style.display='block';return;}
+  no.style.display='none';
+  tb.innerHTML=users.map(u=>`
+    <tr>
+      <td><strong>${esc(u.u)}</strong></td>
+      <td><span style="font-family:monospace;background:var(--cream);padding:.12rem .4rem;border-radius:6px;font-size:.8rem">${esc(u.p)}</span></td>
+      <td><span class="badge ${u.a?'bg':'br'}">${u.a?'✅ Actiu':'❌ Inactiu'}</span></td>
+      <td style="font-size:.8rem;color:var(--warm2)">${u.mid&&mm[u.mid]?esc(mm[u.mid]):'—'}</td>
+      <td>
+        ${(()=>{const prog=gP(u.u);const mode=modes.find(m=>m.id===u.mid);const tot=(mode?.cps||[]).length;return tot?`<div style="display:flex;align-items:center;gap:.4rem"><div style="flex:1;height:5px;background:var(--border);border-radius:999px;overflow:hidden;min-width:40px"><div style="height:100%;width:${Math.round(prog.length/tot*100)}%;background:var(--sage2);transition:.3s"></div></div><span style="font-size:.75rem;font-weight:800;color:var(--warm2)">${prog.length}/${tot}</span></div>`:'—';})()}
+      </td>
+      <td><div style="display:flex;gap:.3rem;flex-wrap:wrap">
+        <button class="btn btn-ghost btn-sm" onclick="openEP(${u.id})">✏️</button>
+        <button class="btn ${u.a?'btn-gold':'btn-sage'} btn-sm" onclick="togA(${u.id})">${u.a?'Desactivar':'Activar'}</button>
+        <button class="btn btn-red btn-sm" onclick="delPl(${u.id})">🗑</button>
+      </div></td>
+    </tr>`).join('');
+}
+function fillMsel(sid,mid){const modes=gM();$(sid).innerHTML='<option value="">— Sense mode assignat —</option>'+modes.map(m=>`<option value="${m.id}" ${m.id===mid?'selected':''}>${esc(m.t)}</option>`).join('');}
+function openNP(){$('np-u').value='';$('np-p').value='';$('np-a').checked=true;$('nperr').style.display='none';fillMsel('np-m',null);$('mnp').classList.add('open');}
+function saveNP(){
+  const u=$('np-u').value.trim(),p=$('np-p').value.trim(),mid=$('np-m').value?Number($('np-m').value):null,a=$('np-a').checked,err=$('nperr');
+  if(!u){err.textContent='Cal posar un nom d\'usuari';err.style.display='flex';return;}
+  if(p.length<4){err.textContent='La contrasenya ha de tenir almenys 4 caràcters';err.style.display='flex';return;}
+  if(u===ADMIN_USER){err.textContent='Aquest nom és reservat';err.style.display='flex';return;}
+  const users=gU();if(users.find(x=>x.u===u)){err.textContent='Aquest usuari ja existeix';err.style.display='flex';return;}
+  users.push({id:Date.now(),u,p,a,mid});sU(users);
+  $('mnp').classList.remove('open');
+  const msg=$('pl-msg');msg.className='alert as';msg.textContent=`✅ Jugador "${u}" creat! Usuari: ${u} · Contrasenya: ${p}`;msg.style.display='flex';
+  setTimeout(()=>msg.style.display='none',7000);rPlayers();
+}
+function openEP(id){const u=gU().find(x=>x.id===id);if(!u)return;$('ep-id').value=id;$('ep-u').value=u.u;$('ep-p').value='';$('ep-a').checked=u.a;fillMsel('ep-m',u.mid);$('mep').classList.add('open');}
+function saveEP(){
+  const id=Number($('ep-id').value),u=$('ep-u').value.trim(),np=$('ep-p').value.trim(),mid=$('ep-m').value?Number($('ep-m').value):null,a=$('ep-a').checked;
+  if(!u)return;const users=gU();const i=users.findIndex(x=>x.id===id);if(i<0)return;
+  users[i].u=u;if(np&&np.length>=4)users[i].p=np;users[i].mid=mid;users[i].a=a;sU(users);
+  $('mep').classList.remove('open');rPlayers();
+}
+function togA(id){const users=gU();const i=users.findIndex(u=>u.id===id);if(i<0)return;users[i].a=!users[i].a;sU(users);rPlayers();}
+function delPl(id){if(!confirm('Eliminar aquest jugador?'))return;sU(gU().filter(u=>u.id!==id));rPlayers();}
+
+// ════ PLAYER GAME ════
+let pMap=null,pUM=null,pCM={},pCC={};
+let curMod=null,curU='',pDone=[],gpsW=null;
+
+function startGame(username,mid){
+  curU=username;const modes=gM();
+  curMod=mid?modes.find(m=>m.id===mid):null;
+  if(!curMod)curMod=modes[0];
+  pDone=gP(username);
+  $('p-mt').textContent=curMod?.t||'Gymkana';
+  $('p-md').textContent=curMod?.desc||'';
+  $('p-vict').style.display='none';
+  $('no-gps-banner').style.display='none';
+  rProg();rPCards();
+  setTimeout(()=>{initPMap();if(pMap)pMap.invalidateSize();},150);
+  startGPS();
+}
+
+function startGPS(){
+  if(!navigator.geolocation){showNoGPS();return;}
+  setGS('wait','Cercant GPS...');
+  clearGPS();
+  gpsW=navigator.geolocation.watchPosition(
+    pos=>{
+      $('no-gps-banner').style.display='none';
+      setGS('ok',`GPS actiu · ±${Math.round(pos.coords.accuracy)}m`);
+      updPUM(pos.coords.latitude,pos.coords.longitude);
+      // Update real distance for active checkpoint
+      const cps=curMod?.cps||[];const nx=cps[pDone.length];
+      if(!nx)return;
+      const d=hav(pos.coords.latitude,pos.coords.longitude,nx.lat,nx.lng);
+      updDist(nx.id,d,nx.r);
+    },
+    e=>{
+      console.warn('GPS error:',e.code,e.message);
+      if(e.code===1){// Permission denied
+        showNoGPS();
+      }else if(e.code===2){// Position unavailable
+        setGS('no','GPS no disponible');
+        showNoGPS();
+      }else{// Timeout
+        setGS('wait','GPS lent, esperant...');
+      }
+    },
+    {enableHighAccuracy:true,maximumAge:8000,timeout:20000}
+  );
+}
+function clearGPS(){if(gpsW!==null){try{navigator.geolocation.clearWatch(gpsW);}catch{}gpsW=null;}}
+function showNoGPS(){
+  setGS('no','GPS no disponible');
+  $('no-gps-banner').style.display='block';
+}
+function setGS(c,t){const d=$('gdot'),l=$('glbl');if(d)d.className='gdot '+c;if(l)l.textContent=t;}
+
+function initPMap(){
+  const L=window.L;if(!L){setTimeout(initPMap,300);return;}
+  if(pMap){try{pMap.remove();}catch{}pMap=null;pUM=null;pCM={};pCC={};}
+  const cps=curMod?.cps||[];
+  const center=cps.length?[cps[0].lat,cps[0].lng]:CTR;
+  pMap=L.map('player-map',{preferCanvas:true,attributionControl:false}).setView(center,16);
+  addOsmLayer(L,pMap);
+  renderPMapMarkers();
+  const pts=cps.map(c=>[c.lat,c.lng]);
+  if(pts.length>1)pMap.fitBounds(L.latLngBounds(pts),{padding:[35,35],maxZoom:17});
+}
+
+function renderPMapMarkers(){
+  const L=window.L;if(!L||!pMap||!curMod)return;
+  const cps=curMod.cps||[];const nid=cps[pDone.length]?.id;
+  cps.forEach(cp=>{
+    const done=pDone.includes(cp.id),isN=cp.id===nid;
+    const col=done?'#2d6a4f':isN?'#e8537a':'#b0a090';
+    const bg=done?'linear-gradient(135deg,#40916c,#2d6a4f)':isN?'linear-gradient(135deg,var(--rose),#c43a62)':'linear-gradient(135deg,#b0a090,#8a7a6a)';
+    const icon=L.divIcon({html:`<div style="width:38px;height:38px;border-radius:50%;background:${bg};border:3px solid white;box-shadow:0 3px 12px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:.95rem;color:white">${done?'✓':cp.o}</div>`,className:'',iconSize:[38,38],iconAnchor:[19,19]});
+    if(pCM[cp.id]){try{pCM[cp.id].remove();}catch{}}
+    if(pCC[cp.id]){try{pCC[cp.id].remove();}catch{}}
+    const m=L.marker([cp.lat,cp.lng],{icon}).addTo(pMap);
+    m.bindPopup(`<strong style="font-family:'Playfair Display',serif;color:var(--rose)">${esc(cp.t)}</strong><br><small>Radi: ${cp.r}m</small>`);
+    const c=L.circle([cp.lat,cp.lng],{radius:cp.r,color:col,fillColor:col,fillOpacity:.1,weight:2,dashArray:'5,5'}).addTo(pMap);
+    pCM[cp.id]=m;pCC[cp.id]=c;
+  });
+}
+
+function updPUM(lat,lng){
+  const L=window.L;if(!L||!pMap)return;
+  const icon=L.divIcon({html:`<div style="width:16px;height:16px;border-radius:50%;background:var(--sage2);border:3px solid white;box-shadow:0 0 12px rgba(45,106,79,.7)"></div>`,className:'',iconSize:[16,16],iconAnchor:[8,8]});
+  if(pUM)pUM.setLatLng([lat,lng]);
+  else pUM=L.marker([lat,lng],{icon,zIndexOffset:1000}).addTo(pMap).bindPopup('📍 La meva ubicació');
+}
+
+function rProg(){
+  const cps=curMod?.cps||[];
+  $('p-prog').innerHTML=cps.map((cp,i)=>
+    `<div class="pst ${pDone.includes(cp.id)?'done':i===pDone.length?'curr':''}">${pDone.includes(cp.id)?'✓':i+1}</div>`+
+    (i<cps.length-1?`<div class="pln ${pDone.includes(cp.id)?'done':''}"></div>`:'')).join('');
+}
+
+function rPCards(){
+  const cps=curMod?.cps||[];$('p-cards').innerHTML='';
+  if(pDone.length>=cps.length){showVict();return;}
+  $('p-vict').style.display='none';
+  cps.forEach((cp,i)=>{
+    const isDone=pDone.includes(cp.id),isN=i===pDone.length,isL=!isDone&&!isN;
+    let inner='';
+    if(isL)inner=`<p style="color:var(--warm2);font-style:italic;font-size:.85rem">🔒 Completa el punt anterior per desbloquejar aquest.</p>`;
+    if(isN){
+      inner+=`<div class="dbar" id="dbar-${cp.id}">
+        <span class="dlbl dfar" id="dlbl-${cp.id}">📡 Esperant GPS...</span>
+        <div class="dtr"><div class="dfi" id="dfi-${cp.id}" style="width:2%;background:var(--rose)"></div></div>
+        <span style="font-size:.72rem;color:var(--warm2);white-space:nowrap">±${cp.r}m</span>
+      </div>`;
+      if(cp.ut==='code'||cp.ut==='both'){
+        inner+=`<p style="text-align:center;font-weight:800;color:var(--warm2);margin-bottom:.35rem">🔢 Introdueix el codi secret de 4 xifres</p>
+        <div class="cdw">${[0,1,2,3].map(j=>`<input class="cdd" type="text" inputmode="numeric" maxlength="1" id="cd-${cp.id}-${j}" onkeydown="cKd(event,'${cp.id}',${j})" oninput="cIn(event,'${cp.id}',${j})">`).join('')}</div>
+        <div id="ce-${cp.id}" style="text-align:center;color:var(--rose);font-weight:800;font-size:.83rem;margin-bottom:.4rem;display:none"></div>
+        <button class="btn btn-ghost btn-sm" style="margin:0 auto;display:flex" onclick="cRst('${cp.id}')">↺ Esborrar</button>`;
+      }else{
+        inner+=`<button class="btn btn-rose btn-full btn-lg" id="gbu-${cp.id}" onclick="tryGPS('${cp.id}')" disabled>🏃 Apropa't al punt per desbloquejar</button>`;
+      }
+      if(cp.h)inner+=`<button class="btn btn-gold btn-sm" style="margin-top:.65rem;width:100%" onclick="togH('${cp.id}')">💡 <span id="hbt-${cp.id}">Mostra pista</span></button><div class="hbox" id="hb-${cp.id}" style="display:none">💡 ${esc(cp.h)}</div>`;
+    }
+    if(isDone)inner+=`<div class="ucon"><div class="clbl">✅ Desbloquejat</div><p style="color:var(--warm2);font-size:.9rem;line-height:1.55">${esc(cp.d)}</p></div>`;
+    const div=document.createElement('div');
+    div.className=`cpc ${isDone?'done':isN?'active':'locked'}`;
+    div.innerHTML=`<div class="ctr"><div class="cnum ${isDone?'dn':''}">${isDone?'✓':cp.o}</div><span class="ctit">${esc(cp.t)}</span>${cp.tp==='final'?'<span class="badge by" style="font-size:.72rem">🏆 Final</span>':''}</div>${inner}`;
+    $('p-cards').appendChild(div);
+  });
+}
+
+function updDist(cid,dist,radius){
+  const lbl=$('dlbl-'+cid),fi=$('dfi-'+cid),btn=$('gbu-'+cid);if(!lbl||!fi)return;
+  const ins=dist<=radius,pct=Math.min(100,Math.max(2,((radius*4-dist)/(radius*4))*100));
+  fi.style.width=pct+'%';fi.style.background=ins?'var(--sage2)':dist<=radius*2?'var(--gold)':'var(--rose)';
+  lbl.className='dlbl '+(ins?'dok':dist<=radius*2?'dne':'dfar');
+  lbl.textContent=ins?`✅ Estàs al punt! (${Math.round(dist)}m)`:`📍 ${Math.round(dist)}m al punt`;
+  if(btn){btn.disabled=!ins;btn.textContent=ins?'🔓 Desbloqueja!':'🏃 Apropa\'t al punt';}
+}
+
+function tryGPS(cid){
+  // Comprova que realment estàs dins el radi (no simulat)
+  const cps=curMod?.cps||[];const cp=cps.find(c=>String(c.id)===String(cid));if(!cp)return;
+  const btn=$('gbu-'+cid);if(btn&&btn.disabled){showPMsg('error','Apropa\'t físicament al punt! 🏃');return;}
+  unlockCP(cid);
+}
+function cIn(e,cid,i){const v=e.target.value.replace(/\D/g,'');e.target.value=v?v[0]:'';if(v&&i<3)document.getElementById(`cd-${cid}-${i+1}`)?.focus();const code=[0,1,2,3].map(j=>document.getElementById(`cd-${cid}-${j}`)?.value||'').join('');if(code.length===4)chkCode(cid,code);}
+function cKd(e,cid,i){if(e.key==='Backspace'&&!e.target.value&&i>0)document.getElementById(`cd-${cid}-${i-1}`)?.focus();}
+function chkCode(cid,code){
+  const cps=curMod?.cps||[];const cp=cps.find(c=>String(c.id)===String(cid));if(!cp)return;
+  if(code!==cp.c){const er=$('ce-'+cid);if(er){er.textContent='❌ Codi incorrecte, torna-ho a intentar!';er.style.display='block';}return;}
+  const er=$('ce-'+cid);if(er)er.style.display='none';
+  if(cp.ut==='both'){const btn=$('gbu-'+cid);if(btn&&btn.disabled){showPMsg('error','Codi correcte! Ara apropa\'t físicament al punt. 🏃');return;}}
+  unlockCP(cid);
+}
+function cRst(cid){[0,1,2,3].forEach(j=>{const el=document.getElementById(`cd-${cid}-${j}`);if(el)el.value='';});document.getElementById(`cd-${cid}-0`)?.focus();const er=$('ce-'+cid);if(er)er.style.display='none';}
+function unlockCP(cid){
+  pDone.push(cid);sP(curU,pDone);renderPMapMarkers();
+  const cps=curMod?.cps||[];const cp=cps.find(c=>String(c.id)===String(cid));
+  showPMsg('success',cp?.tp==='final'?'🏆 Has completat la gymkana!':`✨ "${esc(cp?.t)}" desbloquejat!`);
+  if(pDone.length>=cps.length){rPCards();showVict();return;}
+  rProg();rPCards();
+  // Vola al proper checkpoint al mapa
+  const next=cps[pDone.length];if(next&&pMap)pMap.flyTo([next.lat,next.lng],16,{animate:true,duration:1});
+}
+function showVict(){$('p-vict').style.display='block';window.scrollTo({top:0,behavior:'smooth'});}
+function resetGame(){pDone=[];sP(curU,[]);renderPMapMarkers();rProg();rPCards();}
+function togH(cid){const el=$('hb-'+cid),btn=$('hbt-'+cid);if(!el)return;const op=el.style.display==='none';el.style.display=op?'block':'none';if(btn)btn.textContent=op?'Amaga pista':'Mostra pista';}
+function showPMsg(t,txt){const el=$('p-msg');el.className='alert '+(t==='success'?'as':'ae');el.textContent=txt;el.style.display='flex';setTimeout(()=>el.style.display='none',4000);}
+
+// ════ CLEANUP ════
+function dmaps(){if(aMap){try{aMap.remove();}catch{}aMap=null;}if(cMap){try{cMap.remove();}catch{}cMap=null;}if(pMap){try{pMap.remove();}catch{}pMap=null;pUM=null;pCM={};pCC={};}}
+</script>
+</body>
+</html>
